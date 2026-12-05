@@ -334,6 +334,24 @@ func dogAgeText(_ birthday: String, today: Date = Date()) -> String? {
     return n(max(1, p.day ?? 0), "day") + " old"
 }
 
+/// the next vet visit / vaccine / medicine after a care-log entry, as a countdown; nil if there is nothing to schedule.
+/// Logging the same thing again moves the existing countdown instead of adding a second one.
+func careFollowUp(_ e: LogEntry, months: Int, dogName: String, existing: [Countdown], today: Date = Date()) -> Countdown? {
+    guard [1, 3, 6, 12].contains(months), ["vet", "vaccine", "meds"].contains(e.kind) else { return nil }
+    let cal = Calendar(identifier: .gregorian)
+    let f = DateFormatter(); f.calendar = cal; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    guard let from = f.date(from: e.date), let due = cal.date(byAdding: .month, value: months, to: from) else { return nil }
+    if months != 1 && months != 12 && f.string(from: due) < f.string(from: today) { return nil }
+    let trimmed = dogName.trimmingCharacters(in: .whitespaces)
+    let name = trimmed.isEmpty ? "My dog" : trimmed
+    let label = e.kind == "vet" ? "vet visit" : (e.kind == "vaccine" ? "vaccine" : "medicine")
+    let title = String(("\(name)'s \(label)" + (e.note.isEmpty ? "" : ": \(e.note)")).prefix(80)).trimmingCharacters(in: .whitespaces)
+    let old = existing.first { $0.type == "vet" && $0.title == title }
+    let dog = existing.first { $0.dog.name.lowercased() == name.lowercased() }?.dog ?? Dog(breed: "scott", name: name)
+    return Countdown(id: old?.id ?? newId(), title: title, type: "vet", targetAt: f.string(from: due) + "T09:00", timeZone: TimeZone.current.identifier, allDay: true, yearly: months == 12,
+                     createdAt: Date(), dog: dog, accent: "#4FB3BF", displayMode: .full, reminders: defaultReminders("vet"), pinned: old?.pinned ?? false, monthly: months == 1)
+}
+
 /// the daily check-in nudge from the dog: one per day for the next week at the chosen time
 func planCare(_ settings: Settings, _ list: [Countdown], now: Date = Date()) -> [PlannedReminder] {
     guard settings.careReminders else { return [] }

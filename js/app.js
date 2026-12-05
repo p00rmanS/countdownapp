@@ -921,12 +921,13 @@
       const unit = S.state.settings.weightUnit, kind = ui.logKind || 'vet';
       openSheet(`<h2 class="sheet-t">Add to the care log</h2>
         <div class="field"><span>What</span>${seg('log-kind', LOG_KEYS.map((k) => [k, LOG[k][1]]), kind, 'aria-label="Kind of entry"')}</div>
-        <label class="field"><span>Date</span><input type="date" id="logDate" max="${todayStr()}" value="${todayStr()}"></label>
+        <label class="field"><span>Date</span><input type="date" id="logDate" max="${todayStr()}" value="${(ui.logDraft && ui.logDraft.date) || todayStr()}"></label>
         ${kind === 'weight' ? `<label class="field"><span>Weight (${unit})</span><input type="number" id="logWeight" inputmode="decimal" min="0.1" max="500" step="0.1" placeholder="${unit === 'lb' ? '35' : '16'}"></label>` : ''}
-        <label class="field"><span>Note (optional)</span><input id="logNote" maxlength="200" placeholder="${kind === 'vaccine' ? 'Rabies booster' : kind === 'vet' ? 'Yearly checkup' : kind === 'meds' ? 'Flea & tick' : ''}" autocomplete="off"></label>
+        <label class="field"><span>Note (optional)</span><input id="logNote" value="${esc((ui.logDraft && ui.logDraft.note) || '')}" maxlength="200" placeholder="${kind === 'vaccine' ? 'Rabies booster' : kind === 'vet' ? 'Yearly checkup' : kind === 'meds' ? 'Flea & tick' : ''}" autocomplete="off"></label>
+        ${['vet', 'vaccine', 'meds'].includes(kind) ? `<label class="field"><span>Remind me about the next one</span><select id="logNext"><option value="0">No reminder</option><option value="1">In 1 month, then every month</option><option value="3">In 3 months</option><option value="6">In 6 months</option><option value="12">In a year, then every year</option></select></label>` : ''}
         <div class="stack"><button class="btn btn-primary" data-action="log-save">Save</button><button class="btn btn-ghost" data-action="close-sheet">Cancel</button></div>`, 'Add a care log entry');
     },
-    'log-kind'(el) { ui.logKind = el.dataset.v; closeSheet(); setTimeout(() => actions['log-add'](), 300); },
+    'log-kind'(el) { ui.logDraft = { date: ($('#logDate') || {}).value, note: ($('#logNote') || {}).value }; ui.logKind = el.dataset.v; closeSheet(); setTimeout(() => actions['log-add'](), 300); },
     'log-save'() {
       const kind = ui.logKind || 'vet', date = ($('#logDate') || {}).value || todayStr(), note = (($('#logNote') || {}).value || '').trim().slice(0, 200);
       const e = { id: P.uuid(), kind, date, note };
@@ -935,7 +936,8 @@
         e.weight = Math.round((S.state.settings.weightUnit === 'lb' ? raw * KG_PER_LB : raw) * 10) / 10;
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Pick a date'); return; }
-      (S.state.log = S.state.log || []).push(e); S.state.log = S.state.log.slice(-500); S.commit(); closeSheet(); toast('Added to the care log'); ui.logKind = 'vet'; render({ keepScroll: true, noAnim: true });
+      const months = +(($('#logNext') || {}).value || 0), next = months ? P.careFollowUp(e, months, S.state.settings.dogName, S.state.countdowns, todayStr()) : null;
+      (S.state.log = S.state.log || []).push(e); S.state.log = S.state.log.slice(-500); if (next) S.upsert(next); else S.commit(); closeSheet(); toast(next ? 'Logged, and the next one is on your list' : 'Added to the care log'); ui.logKind = 'vet'; ui.logDraft = null; render({ keepScroll: true, noAnim: true });
     },
     'log-del'(el) { S.state.log = (S.state.log || []).filter((e) => e.id !== el.dataset.id); S.commit(); toast('Entry removed'); render({ keepScroll: true, noAnim: true }); },
     'set-weight-unit'(el) { S.set('weightUnit', el.dataset.v === 'lb' ? 'lb' : 'kg'); render({ keepScroll: true, noAnim: true }); },

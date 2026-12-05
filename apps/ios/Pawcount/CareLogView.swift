@@ -118,6 +118,7 @@ struct AddLogSheet: View {
     @State var date = Date()
     @State var weight = ""
     @State var note = ""
+    @State var next = "0"
 
     var body: some View {
         let unit = store.settings.weightUnit
@@ -133,6 +134,10 @@ struct AddLogSheet: View {
                 }.padding(.top, 14)
                 if kind == "weight" { Field(label: "Weight (\(unit))", text: $weight, placeholder: unit == "lb" ? "35" : "16", maxLen: 6, number: true) }
                 Field(label: "Note (optional)", text: $note, placeholder: kind == "vaccine" ? "Rabies booster" : kind == "vet" ? "Yearly checkup" : kind == "meds" ? "Flea & tick" : "", maxLen: 200)
+                if ["vet", "vaccine", "meds"].contains(kind) {
+                    Muted("Remind me about the next one", 14).padding(.top, 16).padding(.bottom, 7)
+                    Seg(options: [("0", "No"), ("1", "1 mo"), ("3", "3 mo"), ("6", "6 mo"), ("12", "1 yr")], selected: next, label: "Remind me about the next one") { next = $0 }
+                }
                 PrimaryButton("Save") { save() }.padding(.top, 18)
                 GhostButton("Cancel") { dismiss() }.padding(.top, 10)
             }.padding(.horizontal, 20).padding(.bottom, 30)
@@ -145,7 +150,9 @@ struct AddLogSheet: View {
         let kg: Double? = kind == "weight" ? ((toKg(raw!) * 10).rounded() / 10) : nil
         let e = LogEntry(id: newId(), kind: kind, date: isoDay(date), note: String(note.trimmingCharacters(in: .whitespaces).prefix(200)), weightKg: kg)
         store.update { d in d.log.append(e); if d.log.count > 500 { d.log.removeFirst(d.log.count - 500) } }
-        store.say("Added to the care log"); dismiss()
+        let follow = careFollowUp(e, months: Int(next) ?? 0, dogName: store.settings.dogName, existing: store.data.countdowns)
+        if let follow { store.upsert(follow) }
+        store.say(follow != nil ? "Logged, and the next one is on your list" : "Added to the care log"); dismiss()
     }
     private func toKg(_ v: Double) -> Double { store.settings.weightUnit == "lb" ? v * KG_PER_LB : v }
 }

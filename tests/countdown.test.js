@@ -155,4 +155,19 @@ test('repeats whose first date is long ago are fast and land on the right day', 
   assert.ok(Date.now() - t0 < 1500, 'too slow: ' + (Date.now() - t0) + ' ms');
 });
 
+test('care follow-up: month ends, repeats, past one-offs, and no duplicates', () => {
+  assert.strictEqual(P.addMonths('2030-01-31', 1), '2030-02-28');
+  assert.strictEqual(P.addMonths('2030-11-15', 3), '2031-02-15');
+  const e = { kind: 'vaccine', date: '2030-03-10', note: 'Rabies' };
+  require('../js/dogs.js');
+  const yr = P.careFollowUp(e, 12, 'Scott', [], '2030-03-10');
+  assert.ok(yr.title === "Scott's vaccine: Rabies" && yr.targetAt === '2031-03-10T09:00' && yr.recurrence === 'yearly' && yr.type === 'vet' && yr.allDay);
+  assert.strictEqual(P.careFollowUp({ ...e, kind: 'meds' }, 1, 'Scott', [], '2030-03-10').recurrence, 'monthly');
+  assert.strictEqual(P.careFollowUp(e, 3, 'Scott', [], '2030-12-01'), null);       // one-off already in the past
+  assert.strictEqual(P.careFollowUp({ ...e, kind: 'weight' }, 3, 'Scott', [], '2030-03-10'), null);
+  assert.strictEqual(P.careFollowUp(e, 5, 'Scott', [], '2030-03-10'), null);
+  const again = P.careFollowUp({ ...e, date: '2031-03-12' }, 12, 'Scott', [yr], '2031-03-12');
+  assert.ok(again.id === yr.id && again.targetAt === '2032-03-12T09:00');
+});
+
 console.log(`\n${passed} passed`);

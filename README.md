@@ -49,7 +49,7 @@ Made for people who love their dogs. Scott (a fluffy black pup) is the default c
 | **Daily check-in** | A nudge from your dog at a time you pick (Android and iPhone) |
 | **My dog** | Name, birthday or gotcha date, age, and a one-tap yearly birthday countdown |
 | **Profile** | Your name and photo, and what your dog calls you (Mama / Papa / Fur parent), asked on first launch |
-| **Care log** | Vet visits, vaccines, weight (with a chart, kg or lb), medicine and notes, in Settings > My dog |
+| **Care log** | Vet visits, vaccines, weight (with a chart, kg or lb), medicine and notes, in Settings > My dog; a vet visit, vaccine or medicine entry can schedule the next one as a countdown |
 | **Event types** | Trip, vacation, birthday, anniversary, holiday, **gotcha day**, **vet & grooming**, custom |
 | **Repeats** | Never, weekly (walks, baths), monthly (pills, flea & tick), yearly (birthdays) |
 | **Organising** | Pin a countdown to the top of Home; duplicate a countdown |

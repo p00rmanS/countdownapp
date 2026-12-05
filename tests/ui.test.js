@@ -238,6 +238,15 @@ test('care log: add vet / vaccine / weight entries, see them, filter, chart, kg<
   const id = A.S.state.log[0].id; A.actions['log-del']({ dataset: { id } }); assert.strictEqual(A.S.state.log.length, 0);
   A.S.state.log = []; A.S.loadSamples(); go('#/');
 });
+test('care log reminder: logging a vaccine with "next year" adds one countdown, and changing kind keeps what was typed', () => {
+  A.S.state.log = []; A.S.set('dogName', 'Scott'); const before = A.S.state.countdowns.length;
+  const add = () => { A.ui.logKind = 'vaccine'; A.ui.logDraft = null; A.actions['log-add'](); doc.querySelector('#logDate').value = '2030-02-01'; doc.querySelector('#logNote').value = 'Rabies'; doc.querySelector('#logNext').value = '12'; A.actions['log-save'](); };
+  add(); add(); assert.strictEqual(A.S.state.countdowns.length, before + 1); assert.strictEqual(A.S.state.log.length, 2);
+  const c = A.S.state.countdowns.find((x) => x.title === "Scott's vaccine: Rabies"); assert.ok(c && c.recurrence === 'yearly' && c.targetAt === '2031-02-01T09:00');
+  A.ui.logKind = 'vet'; A.actions['log-add'](); doc.querySelector('#logNote').value = 'keep me'; A.actions['log-kind']({ dataset: { v: 'meds' } });
+  assert.strictEqual(A.ui.logDraft.note, 'keep me'); A.ui.logDraft = null; A.ui.logKind = 'vet';
+  A.S.remove(c.id); A.S.state.log = []; A.S.set('dogName', '');
+});
 test('no script errors were thrown', () => assert.deepStrictEqual(errors, []));
 
 console.log(`\n${passed} passed`);

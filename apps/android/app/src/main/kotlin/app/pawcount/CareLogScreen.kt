@@ -122,20 +122,28 @@ fun CareLogScreen(vm: AppViewModel) {
         var weight by remember { mutableStateOf("") }
         var note by remember { mutableStateOf("") }
         var showDate by remember { mutableStateOf(false) }
+        var next by remember { mutableStateOf("0") }
         PawSheet({ adding = false }) {
             H("Add to the care log", 22, Modifier.fillMaxWidth().padding(bottom = 8.dp), TextAlign.Center)
             Seg(LOG_KINDS.map { it.first to it.second.second }, kind, { kind = it }, label = "Kind of entry")
             PickerRow("Date", date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) { showDate = true }
             if (kind == "weight") Field("Weight (${s.weightUnit})", weight, { weight = it.filter { c -> c.isDigit() || c == '.' }.take(6) }, placeholder = if (s.weightUnit == "lb") "35" else "16", keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal), maxLen = 6)
             Field("Note (optional)", note, { note = it }, placeholder = when (kind) { "vaccine" -> "Rabies booster"; "vet" -> "Yearly checkup"; "meds" -> "Flea & tick"; else -> "" }, maxLen = 200)
+            if (kind == "vet" || kind == "vaccine" || kind == "meds") {
+                Muted("Remind me about the next one", Modifier.padding(top = 16.dp, bottom = 7.dp), size = 14)
+                Seg(listOf("0" to "No", "1" to "1 mo", "3" to "3 mo", "6" to "6 mo", "12" to "1 yr"), next, { next = it }, label = "Remind me about the next one")
+            }
             Box(Modifier.padding(top = 18.dp)) {
                 PrimaryButton("Save", {
                     val raw = weight.toDoubleOrNull()
                     if (kind == "weight" && (raw == null || raw <= 0 || raw >= 500)) vm.say("Enter a weight")
                     else {
                         val kg = if (kind == "weight") Math.round((if (s.weightUnit == "lb") raw!! * KG_PER_LB else raw!!) * 10) / 10.0 else null
-                        vm.repo.update { d -> d.copy(log = (d.log + LogEntry(newId(), kind, date.toString(), note.trim().take(200), kg)).takeLast(500)) }
-                        vm.say("Added to the care log"); adding = false
+                        val entry = LogEntry(newId(), kind, date.toString(), note.trim().take(200), kg)
+                        vm.repo.update { d -> d.copy(log = (d.log + entry).takeLast(500)) }
+                        val follow = careFollowUp(entry, next.toInt(), s.dogName, data.countdowns)
+                        if (follow != null) vm.upsert(follow)
+                        vm.say(if (follow != null) "Logged, and the next one is on your list" else "Added to the care log"); adding = false
                     }
                 }, Modifier.fillMaxWidth())
             }

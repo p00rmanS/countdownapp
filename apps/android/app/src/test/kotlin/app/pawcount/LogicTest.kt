@@ -98,6 +98,14 @@ class LogicTest {
         assertEquals("kg", d.settings.weightUnit)
         assertEquals(d.log, appDataFromJson(d.toJson()).log)
     }
+    @Test fun careFollowUpSchedulesTheNextOne() {
+        val e = LogEntry("a", "vaccine", "2030-03-10", "Rabies")
+        val c = careFollowUp(e, 12, "Scott", emptyList(), LocalDate.of(2030, 3, 10))!!
+        assertEquals("Scott's vaccine: Rabies", c.title); assertEquals("2031-03-10T09:00", c.targetAt); assertTrue(c.yearly && c.allDay)
+        assertTrue(careFollowUp(e, 1, "Scott", emptyList(), LocalDate.of(2030, 3, 10))!!.monthly)
+        assertEquals(null, careFollowUp(e, 3, "Scott", emptyList(), LocalDate.of(2030, 12, 1)))
+        assertEquals(c.id, careFollowUp(e, 12, "Scott", listOf(c), LocalDate.of(2030, 3, 10))!!.id)
+    }
     @Test fun badDateIsRejected() {
         val o = org.json.JSONObject("""{"id":"a","title":"t","type":"custom","targetAt":"tomorrow","dog":{"breed":"mutt","name":"n"}}""")
         assertTrue(runCatching { countdownFromJson(o) }.isFailure)

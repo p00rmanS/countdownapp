@@ -254,6 +254,21 @@ fun dogAgeText(birthday: String, today: java.time.LocalDate = java.time.LocalDat
     }
 }
 
+/** the next vet visit / vaccine / medicine after a care-log entry, as a countdown; null if there is nothing to schedule.
+    Logging the same thing again moves the existing countdown instead of adding a second one. */
+fun careFollowUp(e: LogEntry, months: Int, dogName: String, existing: List<Countdown>, today: java.time.LocalDate = java.time.LocalDate.now()): Countdown? {
+    if (months !in listOf(1, 3, 6, 12) || e.kind !in setOf("vet", "vaccine", "meds")) return null
+    val due = java.time.LocalDate.parse(e.date).plusMonths(months.toLong())
+    if (months != 1 && months != 12 && due.isBefore(today)) return null
+    val name = dogName.trim().ifEmpty { "My dog" }
+    val label = when (e.kind) { "vet" -> "vet visit"; "vaccine" -> "vaccine"; else -> "medicine" }
+    val title = ("$name's $label" + if (e.note.isNotBlank()) ": ${e.note}" else "").take(80).trim()
+    val old = existing.firstOrNull { it.type == "vet" && it.title == title }
+    val dog = existing.firstOrNull { it.dog.name.equals(name, ignoreCase = true) }?.dog ?: Dog("scott", name)
+    return Countdown(id = old?.id ?: newId(), title = title, type = "vet", targetAt = "${due}T09:00", timeZone = ZoneId.systemDefault().id, allDay = true, yearly = months == 12,
+        createdAt = System.currentTimeMillis(), dog = dog, accent = "#4FB3BF", displayMode = DisplayMode.FULL, reminders = defaultReminders("vet"), pinned = old?.pinned ?: false, monthly = months == 1)
+}
+
 /** the daily check-in nudge from the dog: one per day for the next week at the chosen time */
 fun planCare(settings: Settings, list: List<Countdown>, now: Long = System.currentTimeMillis()): List<PlannedReminder> {
     if (!settings.careReminders) return emptyList()

@@ -30,6 +30,14 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(d.settings.weightUnit, "kg")
         let back = try JSONDecoder().decode(AppData.self, from: JSONEncoder().encode(d)); XCTAssertEqual(back.log, d.log)
     }
+    func testCareFollowUpSchedulesTheNextOne() {
+        let e = LogEntry(id: "a", kind: "vaccine", date: "2030-03-10", note: "Rabies")
+        let c = careFollowUp(e, months: 12, dogName: "Scott", existing: [], today: utc(2030, 3, 10, 12))!
+        XCTAssertEqual(c.title, "Scott's vaccine: Rabies"); XCTAssertEqual(c.targetAt, "2031-03-10T09:00"); XCTAssertTrue(c.yearly && c.allDay)
+        XCTAssertTrue(careFollowUp(e, months: 1, dogName: "Scott", existing: [], today: utc(2030, 3, 10, 12))!.monthly)
+        XCTAssertNil(careFollowUp(e, months: 3, dogName: "Scott", existing: [], today: utc(2030, 12, 1, 12)))
+        XCTAssertEqual(careFollowUp(e, months: 12, dogName: "Scott", existing: [c], today: utc(2030, 3, 10, 12))!.id, c.id)
+    }
     func testCareCheckInIsOnePerDay() {
         var s = Settings(); s.careReminders = true; s.careTime = "18:00"
         let plan = planCare(s, [cd("2031-01-01T10:00")], now: now)

@@ -119,6 +119,23 @@
 
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   P.plural = plural;
+  /** "2030-01-31" plus n months, staying on the last day when the month is shorter */
+  P.addMonths = (iso, n) => {
+    const [y, m, d] = iso.split('-').map(Number), t = m - 1 + n, ny = y + Math.floor(t / 12), nm = (((t % 12) + 12) % 12) + 1;
+    return `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(d, dim(ny, nm))).padStart(2, '0')}`;
+  };
+  /** the next vet visit / vaccine / medicine after a care-log entry, as a countdown; null if there is nothing to schedule.
+      Logging the same thing again moves the existing countdown instead of adding a second one. */
+  P.careFollowUp = (entry, months, dogName, countdowns, today) => {
+    if (![1, 3, 6, 12].includes(months) || !['vet', 'vaccine', 'meds'].includes(entry.kind)) return null;
+    const due = P.addMonths(entry.date, months), recurrence = months === 1 ? 'monthly' : months === 12 ? 'yearly' : 'none';
+    if (recurrence === 'none' && due < today) return null;
+    const name = (dogName || '').trim() || 'My dog', label = { vet: 'vet visit', vaccine: 'vaccine', meds: 'medicine' }[entry.kind];
+    const title = `${name}'s ${label}${entry.note ? ': ' + entry.note : ''}`.slice(0, 80).trim();
+    const old = (countdowns || []).find((c) => c.type === 'vet' && c.title === title);
+    const same = (countdowns || []).find((c) => c.dog.name.toLowerCase() === name.toLowerCase());
+    return P.cleanCountdown({ id: old && old.id, pinned: !!(old && old.pinned), title, type: 'vet', targetAt: due + 'T09:00', allDay: true, recurrence, dog: same ? same.dog : { breed: 'scott', name }, createdAt: new Date().toISOString() });
+  };
   /** a dog's age from a "YYYY-MM-DD" birthday: { y, mo, d }, or null if it is not a past date */
   P.dogAge = (iso, now = new Date()) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return null;
