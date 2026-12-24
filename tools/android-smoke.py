@@ -158,7 +158,9 @@ if tap(r'^Open the care log$', scrolls=6):
         tap(r'^Save$', scrolls=2)
         shot('carelog-saved')
     back()
-for _ in range(7):
+if tap(r'^Sunny$', scrolls=7):          # choosing another app icon must not crash
+    shot('icon-changed')
+for _ in range(2):
     swipe_up()
     shot('settings-more')
 
@@ -167,6 +169,7 @@ adb('shell', 'settings', 'put', 'system', 'font_scale', '1.3')
 adb('shell', 'cmd', 'uimode', 'night', 'yes')
 adb('shell', 'am', 'force-stop', PKG)
 start()
+time.sleep(6)
 shot('big-dark-home')
 tap(r'^Twinkle day', scrolls=1, required=False)
 shot('big-dark-detail')

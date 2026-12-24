@@ -63,7 +63,7 @@ import java.util.Random
  */
 
 enum class SceneSize(val dogHeight: Float, val dogBottom: Float, val ratio: Float?) {
-    HERO(0.74f, 0.03f, 4f / 3.15f), CARD(0.70f, 0.05f, 1f / 0.98f), DETAIL(0.60f, 0.23f, null), PREVIEW(0.74f, 0.03f, 16f / 11f)
+    HERO(0.74f, 0.03f, 4f / 3.15f), CARD(0.70f, 0.05f, 1f / 0.98f), DETAIL(0.52f, 0.36f, null), PREVIEW(0.74f, 0.03f, 16f / 11f)
 }
 
 class Heart(val x: Float, val y: Float, val born: Float, val dx: Float, val size: Float, val glyph: String)

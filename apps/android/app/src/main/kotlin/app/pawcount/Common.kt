@@ -142,11 +142,14 @@ fun Numerals(c: Countdown, k: Computed, size: NumSize, accent: Color, modifier: 
     }
     val us = units(k, c.displayMode)
     val full = c.displayMode == DisplayMode.FULL
-    val fs = when {
-        full -> if (size == NumSize.HERO) 34 else 50
+    val long = us.any { it.value.toString().length >= 3 }
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val base = when {
+        full -> if (size == NumSize.HERO) (if (long) 28 else 34) else (if (long) 40 else 50)
         c.displayMode == DisplayMode.WEEKS -> if (size == NumSize.HERO) 50 else 72
         else -> if (size == NumSize.HERO) 62 else 104
     }
+    val fs = (base / scale).toInt()
     Row(modifier.fillMaxWidth().semantics { contentDescription = spoken(k) + " left" }, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         for (u in us) {
             val text = u.value.toString().padStart(u.pad, '0')
@@ -175,7 +178,7 @@ fun Leash(c: Countdown, k: Computed, accent: Color, modifier: Modifier = Modifie
                 Box(Modifier.fillMaxWidth(anim.coerceIn(0.001f, 1f)).height(12.dp).clip(RoundedCornerShape(6.dp)).background(stripe))
                 BoxWithPaw(anim, accent)
             }
-            Text(typeEmoji(c.type), Modifier.padding(start = 10.dp), style = T.body(24))
+            Box(Modifier.padding(start = 10.dp)) { Icon(typeIcon(c.type), accent, 26.dp) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Muted(label, size = 13); Muted("${(pct * 100).roundToInt()}%", size = 13)
@@ -193,4 +196,4 @@ private fun BoxWithPaw(frac: Float, accent: Color) {
     }
 }
 
-fun typeEmoji(type: String) = when (type) { "intl_trip" -> "✈️"; "vacation" -> "🏝️"; "birthday" -> "🎂"; "anniversary" -> "💍"; "holiday" -> "🎄"; else -> "⭐" }
+fun typeIcon(type: String) = when (type) { "intl_trip" -> "plane"; "vacation" -> "beach"; "birthday" -> "cake"; "anniversary" -> "rings"; "holiday" -> "snow"; "gotcha" -> "paw"; "vet" -> "cross"; else -> "star" }

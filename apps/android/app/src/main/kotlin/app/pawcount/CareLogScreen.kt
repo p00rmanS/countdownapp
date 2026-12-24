@@ -67,7 +67,7 @@ fun CareLogScreen(vm: AppViewModel) {
     val weights = all.filter { it.kind == "weight" && it.weightKg != null }.reversed()
     val name = s.dogName.ifBlank { "your dog" }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 40.dp)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 40.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton("back", "Back", { vm.pop() }); H("Care log", 22, Modifier.weight(1f), TextAlign.Center); IconButton("plus", "Add an entry", { adding = true })
         }

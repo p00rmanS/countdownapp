@@ -21,12 +21,22 @@ android {
         applicationId = "app.pawcount.countdown"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
+        // the test build is signed with the same private key on every GitHub build (a repository secret), so updates install
+        getByName("debug") {
+            val path = System.getenv("PAW_DEBUG_STORE_FILE")
+            if (!path.isNullOrEmpty()) {
+                storeFile = file(path)
+                storePassword = System.getenv("PAW_DEBUG_STORE_PASSWORD")
+                keyAlias = "pawcount"
+                keyPassword = System.getenv("PAW_DEBUG_STORE_PASSWORD")
+            }
+        }
         create("release") {
             val path = secret("storeFile", "PAW_STORE_FILE")
             if (path != null) {

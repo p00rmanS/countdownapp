@@ -174,7 +174,7 @@ struct MemoriesView: View {
                 }.aspectRatio(1, contentMode: .fit).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 4))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(c.title).font(PawFont.display(17)).foregroundColor(Color(hex: "#3D2616")).lineLimit(1)
-                    Text("\(typeEmoji(c.type)) \(fmtInstant(k.target, k.zone, allDay: true))\(c.archived ? " · archived" : "")").font(PawFont.body(13, 700)).foregroundColor(Color(hex: "#765039")).lineLimit(1)
+                    Text("\(fmtInstant(k.target, k.zone, allDay: true))\(c.archived ? " · archived" : "")").font(PawFont.body(13, 700)).foregroundColor(Color(hex: "#765039")).lineLimit(1)
                 }
             }
             .padding(EdgeInsets(top: 9, leading: 9, bottom: 14, trailing: 9)).background(RoundedRectangle(cornerRadius: 8).fill(.white).shadow(color: .black.opacity(0.18), radius: 8, y: 4))
@@ -280,7 +280,8 @@ struct SettingsView: View {
                 group("App icon")
                 Panel {
                     Muted("Pick the dog that lives on your home screen.", 14).padding(.bottom, 12)
-                    let rows = stride(from: 0, to: store.art.meta.breedOrder.count, by: 3).map { Array(store.art.meta.breedOrder[$0..<min($0 + 3, store.art.meta.breedOrder.count)]) }
+                    let icons = store.art.meta.breedOrder.filter { AppIcon.breeds.contains($0) }
+                    let rows = stride(from: 0, to: icons.count, by: 3).map { Array(icons[$0..<min($0 + 3, icons.count)]) }
                     VStack(spacing: 10) {
                         ForEach(rows, id: \.self) { row in
                             HStack(spacing: 10) {

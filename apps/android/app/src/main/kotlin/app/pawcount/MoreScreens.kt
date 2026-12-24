@@ -160,7 +160,7 @@ fun MemoriesScreen(vm: AppViewModel) {
     val items = data.countdowns.map { it to compute(it, now) }.filter { it.second.phase == Phase.PAST || it.first.archived }.sortedByDescending { it.second.target }
     val thisYear = items.count { java.time.Instant.ofEpochMilli(it.second.target).atZone(java.time.ZoneId.systemDefault()).year == java.time.LocalDate.now().year }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 130.dp)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 130.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Eyebrow("Keepsakes"); H("Memories", 32) }
                 IconButton("sliders", "Settings", { vm.push(Route.Settings) })
@@ -193,7 +193,7 @@ fun MemoriesScreen(vm: AppViewModel) {
                                     else SceneView(c, k, vm.art, vm.fonts, SceneSize.CARD, stage = Stage.MEMORY, reduceMotion = LocalReduceMotion.current, modifier = Modifier.fillMaxSize())
                                 }
                                 Text(c.title, Modifier.padding(top = 10.dp), style = T.display(17).copy(color = Color(0xFF3D2616)), maxLines = 1)
-                                Text("${typeEmoji(c.type)} ${fmtInstant(k.target, k.zone, true)}${if (c.archived) " · archived" else ""}", style = T.body(13, FontWeight.Bold).copy(color = Color(0xFF765039)), maxLines = 1)
+                                Text("${fmtInstant(k.target, k.zone, true)}${if (c.archived) " · archived" else ""}", style = T.body(13, FontWeight.Bold).copy(color = Color(0xFF765039)), maxLines = 1)
                             }
                         }
                         if (row.size == 1) Box(Modifier.weight(1f))
@@ -226,7 +226,7 @@ fun SettingsScreen(vm: AppViewModel) {
             vm.repo.update { restored }; vm.say("Backup restored 🐾")
         }.onFailure { vm.say("That file isn’t a Pawcount backup") }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 40.dp)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 40.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton("back", "Back", { vm.pop() }); H("Settings", 22, Modifier.weight(1f), TextAlign.Center); Box(Modifier.size(48.dp))
         }
@@ -314,7 +314,7 @@ fun SettingsScreen(vm: AppViewModel) {
         Panel {
             var icon by remember { mutableStateOf(IconSwitcher.current(ctx)) }
             Muted("Pick the dog that lives on your home screen.", Modifier.padding(bottom = 12.dp), 14)
-            vm.art.meta.breedOrder.chunked(3).forEach { row ->
+            vm.art.meta.breedOrder.filter { it in IconSwitcher.breeds }.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { b ->
                         val on = icon == b

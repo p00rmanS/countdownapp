@@ -10,8 +10,8 @@ import SwiftUI
 
 enum SceneSize {
     case hero, card, detail, preview
-    var dogHeight: CGFloat { switch self { case .hero, .preview: return 0.74; case .card: return 0.70; case .detail: return 0.60 } }
-    var dogBottom: CGFloat { switch self { case .hero, .preview: return 0.03; case .card: return 0.05; case .detail: return 0.23 } }
+    var dogHeight: CGFloat { switch self { case .hero, .preview: return 0.74; case .card: return 0.70; case .detail: return 0.52 } }
+    var dogBottom: CGFloat { switch self { case .hero, .preview: return 0.03; case .card: return 0.05; case .detail: return 0.36 } }
     var ratio: CGFloat? { switch self { case .hero: return 4 / 3.15; case .card: return 1 / 0.98; case .preview: return 16 / 11; case .detail: return nil } }
 }
 

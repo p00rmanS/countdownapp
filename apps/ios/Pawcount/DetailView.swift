@@ -150,6 +150,7 @@ struct DetailView: View {
             .onAppear { milestone(c, k) }
         }
         .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) { ctrl.hint = false }
             joy = Joy.now(id); needs = Joy.needs(id); Who.name = Who.of(store.settings.parentTitle, store.settings.profileName)
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
                 guard store.settings.needsOn else { return }

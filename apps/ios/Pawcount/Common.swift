@@ -120,7 +120,7 @@ struct Leash: View {
                             .offset(x: (g.size.width - 34) * pct)
                     }.frame(height: 34)
                 }.frame(height: 34)
-                Text(typeEmoji(c.type)).font(.system(size: 24))
+                PawIcon(name: typeIcon(c.type), color: accent, size: 26)
             }
             HStack { Muted(label, 13); Spacer(); Muted("\(Int((pct * 100).rounded()))%", 13) }
         }
@@ -129,8 +129,8 @@ struct Leash: View {
     }
 }
 
-func typeEmoji(_ type: String) -> String {
-    switch type { case "intl_trip": return "✈️"; case "vacation": return "🏝️"; case "birthday": return "🎂"; case "anniversary": return "💍"; case "holiday": return "🎄"; default: return "⭐" }
+func typeIcon(_ type: String) -> String {
+    switch type { case "intl_trip": return "plane"; case "vacation": return "beach"; case "birthday": return "cake"; case "anniversary": return "rings"; case "holiday": return "snow"; case "gotcha": return "paw"; case "vet": return "cross"; default: return "star" }
 }
 
 /* ---------------- confetti ---------------- */

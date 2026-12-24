@@ -118,6 +118,8 @@ fun DetailScreen(vm: AppViewModel, id: String) {
         if (before < 100f && joy >= 100f) { vm.confetti(); ctrl.bubble = dogLine(c, compute(c), "love"); Haptics.play(ctx, settings.haptics, "success") }
     }
 
+    LaunchedEffect(id) { delay(4500); ctrl.hint = false }
+
     // shake the phone -> sneeze
     DisposableEffect(id) {
         val det = ShakeDetector(ctx) {
