@@ -8,7 +8,8 @@
     "build": "node scripts/build-www.js",
     "test": "node tests/countdown.test.js && node tests/ui.test.js && node tests/native-sync.test.js",
     "export:native": "node tools/export-native.js",
-    "fuzz": "node tools/fuzz.js && node tools/fuzz-ui.js"
+    "fuzz": "node tools/fuzz.js && node tools/fuzz-ui.js",
+    "deploy:cloudflare": "npm run build && npx -y wrangler@4 deploy"
   },
   "devDependencies": {
     "jsdom": "^29.1.1",

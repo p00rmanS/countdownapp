@@ -745,6 +745,7 @@
     $$('[data-play]', root).forEach((b) => b.addEventListener('click', () => play[b.dataset.play]()));
     showJoy(); showNeeds();
     if (root === view && route().name === 'c') setTimeout(nudge, 2600);
+    setTimeout(used, 4500);   // the how-to hint covers the dog on small screens, so it fades by itself
     ui.sceneApi = { bark, shake, fetch: fetchB, play, pet: () => { pt = null; startPet(); setTimeout(endPet, 2200); } };
     initMotion(false);
     // gentle first hello

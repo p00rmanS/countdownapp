@@ -73,6 +73,10 @@ npm run fuzz          # stress test: odd dates and time zones, every dog and sce
 GitHub Actions builds and tests all three on every push, runs the Swift tests in an iPhone simulator, and uploads simulator
 screenshots of every screen (artifact `ios-screenshots`). The web app is published to GitHub Pages automatically.
 
+## Cloudflare and the promo video
+Also hosted on Cloudflare: https://pawcount.jamesbaldwindean2015.workers.dev (`npm run deploy:cloudflare`, needs `wrangler login` once).
+`node tools/promo/make-promo.js` rebuilds the promo video in `promo/` (needs `npm i --no-save puppeteer-core`, ffmpeg, Python).
+
 ## Releasing
 See [RELEASING.md](RELEASING.md) (Google Play, App Store / TestFlight).
 
